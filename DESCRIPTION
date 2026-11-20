@@ -1,5 +1,5 @@
 Package: doBy
-Version: 4.7.2.0043
+Version: 4.7.2.0047
 Title: Groupwise Statistics, LSmeans, Linear Estimates, Utilities 
 Authors@R: c(
     person(given = "Ulrich", family = "Halekoh",

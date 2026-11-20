@@ -1,4 +1,4 @@
-#' Extract a range by position
+#' Select a range by position
 #'
 #' Select consecutive elements from a vector, observations from a time
 #' series, or rows from a matrix or data frame. Both endpoints are inclusive
@@ -18,17 +18,18 @@
 #'   two-dimensional structure.
 #'
 #' @examples
-#' extract_range(lynx, start. = 1, end. = 4)
-#' extract_range(cars, start. = 1, end. = 4)
-#' extract_range(5 + (1:10), start. = 1, end. = 4)
+#' select_range(lynx, start. = 1, end. = 4)
+#' select_range(cars, start. = 1, end. = 4)
+#' select_range(5 + (1:10), start. = 1, end. = 4)
 #'
 #' # Extract a single row and keep the matrix structure
 #' m <- matrix(1:12, nrow = 4)
-#' extract_range(m, start. = 2, end. = 2)
+#' select_range(m, start. = 2, end. = 2)
 #'
 #' # Extract rows from a multivariate time series
-#' extract_range(EuStockMarkets, start. = 5, end. = 8)
-extract_range <- function(x, start. = 1L, end. = NROW(x)) {
+#' select_range(EuStockMarkets, start. = 5, end. = 8)
+#' @export
+select_range <- function(x, start. = 1L, end. = NROW(x)) {
   if (is.ts(x)) {
     tt <- time(x)
     return(window(x, start = tt[start.], end = tt[end.]))
