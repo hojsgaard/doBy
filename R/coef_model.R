@@ -201,3 +201,132 @@ coef_table.Arima <- function(x, ..., stars = FALSE, conf.int = FALSE, level = 0.
   }
   out
 }
+
+#' Test coefficients against hypothesized values
+#'
+#' @description
+#' Perform individual two-sided Wald tests using a table of coefficient
+#' estimates and standard errors.
+#'
+#' @param x A data frame with columns \code{term}, \code{estimate}, and
+#'   \code{std.error}, such as the output of \code{\link{coef_table}()}.
+#'   A coefficient table returned by \code{broom::tidy()} can also be used.
+#' @param null Finite numeric values specifying the null hypotheses.
+#'   An unnamed scalar is used for every coefficient. An unnamed vector
+#'   must supply one value per row, in table order. A named vector is
+#'   matched to \code{term}. Its names must be distinct and present in
+#'   \code{term}. Terms omitted from a named vector are tested against zero.
+#' @param df Degrees of freedom for the reference distribution. Supply
+#'   a scalar or one value per row, in table order. An explicit value
+#'   takes precedence over the \code{df} column of \code{x}. If \code{NULL},
+#'   use that column when present and \code{Inf} otherwise. Use \code{Inf}
+#'   for standard normal tests.
+#'
+#' @details
+#' For each row, the test statistic is the estimate minus its hypothesized
+#' value, divided by its standard error. The two-sided p-value is computed
+#' from Student's t distribution with the specified degrees of freedom.
+#' Infinite degrees of freedom give the standard normal reference
+#' distribution. The p-values are unadjusted for multiple testing.
+#'
+#' For a tidied \code{lm} fit, supply \code{df.residual(fit)} to recover
+#' the usual t reference distribution when the table has no \code{df}
+#' column. For a joint test of several coefficients, see
+#' \code{\link{esticon}()}.
+#'
+#' @return
+#' A data frame with the same rows as \code{x}. The columns \code{df},
+#' \code{null}, \code{statistic}, and \code{p.value} are added or updated.
+#' If \code{x} contains a \code{stars} column, it is recomputed from
+#' the new p-values. Any supplied confidence limits are carried through
+#' as intervals for the coefficients themselves.
+#'
+#' @seealso \code{\link{coef_table}()}, \code{\link{esticon}()}
+#' @author Søren Højsgaard, \email{sorenh@@math.aau.dk}
+#'
+#' @examples
+#' fit <- lm(mpg ~ wt + hp, data = mtcars)
+#' tab <- coef_table(fit, conf.int = TRUE, stars = TRUE)
+#'
+#' # Use the degrees of freedom already in the table
+#' coef_test(tab)
+#'
+#' # Supply null values in row order
+#' coef_test(tab, null = c(30, -3, 0))
+#'
+#' # Match by term. The intercept is tested against zero.
+#' coef_test(tab, null = c(hp = -0.02, wt = -3))
+#'
+#' # Test just the coefficient of wt
+#' coef_test(subset(tab, term == "wt"), null = -3)
+#'
+#' # Supply degrees of freedom explicitly for a table without a df column
+#' lm_tab <- tab[c("term", "estimate", "std.error")]
+#' coef_test(lm_tab, null = c(wt = -3), df = df.residual(fit))
+#'
+#' # An ARIMA coefficient table without a df column defaults to a z test
+#' fit_ar <- stats::arima(Nile, order = c(1, 0, 0))
+#' ar_tab <- coef_table(fit_ar)[c("term", "estimate", "std.error")]
+#' coef_test(subset(ar_tab, term == "ar1"), null = 0.5)
+#'
+#' @export
+coef_test <- function(x, null = 0, df = NULL) {
+
+  stopifnot(
+    is.data.frame(x),
+    all(c("term", "estimate", "std.error") %in% names(x)),
+    is.numeric(null),
+    all(is.finite(null))
+  )
+
+  ## if (is.null(df)) {
+  ##   if (!"df" %in% names(x)) {
+  ##     stop("No degrees of freedom available; specify 'df'.")
+  ##   }
+  ##   df <- x$df
+  ## }
+
+    if (is.null(df)) {
+        df <- if ("df" %in% names(x)) x$df else Inf
+    }
+    
+  stopifnot(
+    is.numeric(df),
+    length(df) %in% c(1L, nrow(x)),
+    all(is.na(df) | df > 0)
+  )
+
+  if (!is.null(names(null))) {
+    stopifnot(
+      !anyDuplicated(names(null)),
+      all(names(null) %in% x$term)
+    )
+
+    b <- numeric(nrow(x))
+    i <- match(x$term, names(null))
+    b[!is.na(i)] <- null[i[!is.na(i)]]
+    null <- b
+
+  } else {
+    stopifnot(length(null) %in% c(1L, nrow(x)))
+    null <- rep_len(null, nrow(x))
+  }
+
+  x$df <- rep_len(df, nrow(x))
+  x$null <- null
+  x$statistic <- (x$estimate - x$null) / x$std.error
+  x$p.value <- 2 * stats::pt(-abs(x$statistic), df = x$df)
+
+  if ("stars" %in% names(x) && nrow(x) > 0L) {
+    x$stars <- as.character(stats::symnum(
+      x$p.value,
+      corr = FALSE,
+      na = FALSE,
+      cutpoints = c(0, .001, .01, .05, .1, 1),
+      symbols = c("***", "**", "*", ".", " ")
+    ))
+    x$stars[is.na(x$p.value)] <- NA_character_
+  }
+
+  x
+}
