@@ -158,7 +158,10 @@ coef_table.Arima <- function(x, ..., stars = FALSE, conf.int = FALSE, level = 0.
   if (is.null(term)) term <- rep("", n)
   bad <- is.na(term) | !nzchar(term)
   term[bad] <- paste0("coef", which(bad))
+  ## term <- make.unique(term)
+  term[term == "intercept"] <- "(Intercept)"
   term <- make.unique(term)
+  
 
   # stats::arima stores covariance only for freely estimated coefficients.
   # Use mask to align it with the full coefficient vector.
