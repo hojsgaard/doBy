@@ -10,7 +10,8 @@
 #' @param remote_workers Positive integer giving the number of R workers
 #'   to start on the remote computer.
 #' @param local_workers Positive integer giving the number of local R
-#'   workers to use on fallback.
+#'   workers to use on fallback. If \code{NULL}, use one fewer than
+#'   the number of available cores, with a minimum of one.
 #' @param verbose Logical. Print messages about the SSH check,
 #'   worker startup, and selected plan? Defaults to \code{FALSE}.
 #'
@@ -99,6 +100,15 @@ plan_with_remote_future <- function(host, remote_workers = 8L,
       ##message("SSH check failed for ", host, ".")
   }
 
+  if (is.null(local_workers)) {
+      local_workers <- max(1L, parallelly::availableCores() - 1L)
+  }
+  check_workers(local_workers, "local_workers")
+  
+  future::plan(future::multisession, workers = local_workers)
+  if (verbose) {
+      message("Using the local multisession plan with ", local_workers, " worker(s).")
+  }  
   future::plan(future::multisession, workers = local_workers)
   #message("Using the local multisession plan.")
   if (verbose) message("Using the local multisession plan.")

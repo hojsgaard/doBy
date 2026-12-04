@@ -5,6 +5,7 @@ doBy v4.7.3 (Release date: )
 * `lag1_plot` for time series added
 * `lag_data` simplified.
 * `extract_range` added (subsetting time series etc.)
+* `plan_with_remote_future` added
 
 
 doBy v4.7.2 (Release date: 2026-06-30)

@@ -19,7 +19,8 @@ plan_with_remote_future(
 to start on the remote computer.}
 
 \item{local_workers}{Positive integer giving the number of local R
-workers to use on fallback.}
+workers to use on fallback. If \code{NULL}, use one fewer than
+the number of available cores, with a minimum of one.}
 
 \item{verbose}{Logical. Print messages about the SSH check,
 worker startup, and selected plan? Defaults to \code{FALSE}.}
