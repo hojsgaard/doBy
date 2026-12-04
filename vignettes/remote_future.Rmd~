@@ -1,0 +1,32 @@
+---
+title: "Planning for a remote future"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Planning for a remote future}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+If you run simulations on both a laptop and a remote server,
+`doBy::plan_with_remote_future()` lets you use the same script in either
+setting. It tries to start R workers on the server over SSH. If that
+fails, it starts workers on your own computer.
+
+```{r, eval = FALSE}
+doBy::plan_with_remote_future(
+  "my-server",
+  remote_workers = 8,
+  local_workers = 4
+)
+
+set.seed(1411)
+means <- future.apply::future_replicate(1000, mean(rnorm(100)))
+```
+
+Replace `"my-server"` with the hostname or alias you use with `ssh`.
+The server needs non-interactive SSH access, `Rscript`, and any R
+packages your computation uses.
+
+The selected plan applies to subsequent `future` computations in the
+current R session. To switch back to sequential execution, run
+`future::plan(future::sequential)`.
