@@ -1,0 +1,510 @@
+---
+title: "Linear algebra for linear models"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linear algebra for linear models}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(doBy)
+```
+
+## Purpose and limitations
+
+The functions described here are primarily intended for teaching and illustrating mathematical concepts underlying linear statistical models. Their implementation emphasizes simplicity and transparency rather than numerical robustness or computational efficiency. Numerical rank decisions, for example, depend on tolerances and scaling. These functions should not be regarded as production-grade numerical linear algebra software and should not be used in safety-critical applications where human lives may depend on the results.
+
+Throughout, $\mathcal C(M)$ denotes the column space of a real matrix $M$. A basis is represented by a matrix whose columns are basis vectors. Bases are not unique; signs and individual basis vectors in the output may therefore vary. The QR-based basis functions return orthonormal columns.
+
+## Column and row spaces
+
+Consider a matrix with three columns, the third of which is the sum of the first two:
+
+```{r}
+M <- cbind(c(1, 1, 1, 1), c(0, 0, 1, 1), c(1, 1, 2, 2))
+M
+Q <- col_basis(M)
+Q
+crossprod(Q)
+R <- row_basis(M)
+R
+crossprod(R)
+```
+
+The column space is a two-dimensional subspace of $\mathbb R^4$, consisting of vectors of the form $(a,a,b,b)^T$. The row space is a two-dimensional subspace of $\mathbb R^3$. Notice that the basis for the row space is also stored column-wise.
+
+We can recover the columns of $M$ by projecting them onto its column space:
+
+```{r}
+zapsmall(Q %*% crossprod(Q, M) - M)
+```
+
+## Orthogonal complements and null spaces
+
+The orthogonal complement of a subspace $\mathcal M\subseteq\mathbb R^n$ is
+
+$$
+\mathcal M^\perp=\{v\in\mathbb R^n:v^Tu=0\text{ for all }u\in\mathcal M\}.
+$$
+
+```{r}
+Qperp <- orthcomp_basis(M)
+Qperp
+zapsmall(crossprod(Q, Qperp))
+crossprod(cbind(Q, Qperp))
+```
+
+The null space and left null space are defined by
+
+$$
+\mathcal N(M)=\{v:Mv=0\},\qquad
+\mathcal N(M^T)=\{u:M^Tu=0\}.
+$$
+
+Thus $\mathcal N(M)=\mathcal C(M^T)^\perp$ and $\mathcal N(M^T)=\mathcal C(M)^\perp$.
+
+```{r}
+Z <- null_basis(M)
+L <- left_null_basis(M)
+Z
+L
+zapsmall(M %*% Z)
+zapsmall(crossprod(M, L))
+```
+
+The four fundamental subspaces satisfy
+
+$$
+\mathbb R^4=\mathcal C(M)\oplus\mathcal N(M^T),\qquad
+\mathbb R^3=\mathcal C(M^T)\oplus\mathcal N(M),
+$$
+
+where $\oplus$ denotes an orthogonal direct sum in these identities.
+
+## Sums and intersections of subspaces
+
+Consider two subspaces of $\mathbb R^4$:
+
+```{r}
+u <- rep(1, 4)
+a <- c(0, 0, 1, 1)
+b <- c(0, 1, 0, 1)
+A <- cbind(u, a)
+B <- cbind(u, b)
+```
+
+Their sum consists of vectors $Ax+By$, so a basis follows immediately from the combined matrix:
+
+```{r}
+S <- col_basis(cbind(A, B))
+S
+ncol(S)
+```
+
+Their intersection consists of vectors that can be represented both as $Ax$ and as $By$. Equivalently, $[A\;-B](x^T,y^T)^T=0$. Another useful characterization is
+
+$$
+(\mathcal C(A)\cap\mathcal C(B))^\perp
+=\mathcal C(A)^\perp+\mathcal C(B)^\perp.
+$$
+
+The intersection in this example is the one-dimensional space of constant vectors. Using the latter identity gives a numerical construction:
+
+```{r}
+J <- orthcomp_basis(cbind(orthcomp_basis(A), orthcomp_basis(B)))
+J
+ncol(J)
+```
+
+Once the numeric implementation of `intersection_basis()` is available, the same computation can be made directly:
+
+```{r, eval=FALSE}
+intersection_basis(A, B)
+```
+
+The dimension formula is
+
+$$
+\dim(\mathcal A+\mathcal B)=\dim(\mathcal A)+\dim(\mathcal B)-\dim(\mathcal A\cap\mathcal B).
+$$
+
+```{r}
+c(sum = ncol(S), identity = ncol(col_basis(A)) +
+    ncol(col_basis(B)) - ncol(J))
+```
+
+## Orthogonal projections
+
+If $Q$ is an orthonormal basis for $\mathcal C(M)$, the orthogonal projection onto that space is $P=QQ^T$. It is symmetric and idempotent: $P^T=P$ and $P^2=P$.
+
+```{r}
+P <- projection_matrix(M)
+P
+is_projection_matrix(P)
+zapsmall(P - tcrossprod(Q))
+y <- c(2, 4, 5, 9)
+fitted <- drop(P %*% y)
+residual <- y - fitted
+cbind(y, fitted, residual)
+zapsmall(crossprod(M, residual))
+```
+
+In this example, the fitted values are the averages within the first and last pairs. The residual is orthogonal to the column space. Projection onto the orthogonal complement is given by $I-P$:
+
+```{r}
+I4 <- diag(4)
+zapsmall(I4 - P - projection_matrix(Qperp))
+is_projection_matrix(I4 - P)
+```
+
+The rank of a projection equals its trace, which gives the dimension of the projected space:
+
+```{r}
+sum(diag(P))
+```
+
+An idempotent matrix need not be symmetric:
+
+```{r}
+E <- matrix(c(1, 0, 2, 0), 2, 2)
+E
+is_projection_matrix(E)
+is_projection_matrix(E, orthogonal = FALSE)
+```
+
+## Commuting projections
+
+Two matrices commute if $P_AP_B=P_BP_A$. If both are orthogonal projections, their product is an orthogonal projection if and only if they commute. In that case the product projects onto the intersection of their ranges.
+
+```{r}
+PA <- projection_matrix(A)
+PB <- projection_matrix(B)
+P0 <- projection_matrix(matrix(u, ncol = 1))
+are_commuting(PA, PB)
+is_projection_matrix(PA %*% PB)
+zapsmall(PA %*% PB - P0)
+```
+
+The two spaces are not themselves orthogonal (they share the constant direction), but removing their common direction gives orthogonal subspaces:
+
+```{r}
+DA <- PA - P0
+DB <- PB - P0
+is_projection_matrix(DA)
+is_projection_matrix(DB)
+zapsmall(DA %*% DB)
+```
+
+For contrast, consider projections onto two distinct, nonorthogonal lines:
+
+```{r}
+P1 <- projection_matrix(matrix(c(1, 0), 2, 1))
+P2 <- projection_matrix(matrix(c(1, 1), 2, 1))
+are_commuting(P1, P2)
+P1 %*% P2
+P2 %*% P1
+is_projection_matrix(P1 %*% P2)
+```
+
+## Extra sums of squares in nested linear models
+
+For a linear model $y=X\beta+\varepsilon$, the least-squares fitted vector is $P_Xy$ and the residual sum of squares is
+
+$$
+RSS(X)=y^T(I-P_X)y.
+$$
+
+For nested models with $\mathcal C(X_0)\subseteq\mathcal C(X_1)$, the extra sum of squares (ESS) obtained by moving from the smaller to the larger model is
+
+$$
+ESS(X_1\mid X_0)=RSS(X_0)-RSS(X_1)
+=y^T(P_1-P_0)y.
+$$
+
+Because the spaces are nested, $P_1P_0=P_0P_1=P_0$, and $P_1-P_0$ is an orthogonal projection. Its rank is the difference in model dimensions.
+
+## Example: a balanced paired experiment
+
+Suppose four boys each test two shoe-sole materials, A and B. The data below are illustrative (not the original Shoes data).
+
+```{r}
+d <- data.frame(
+    boy = factor(rep(1:4, each = 2)),
+    material = factor(rep(c("A", "B"), 4)),
+    wear = c(10, 12, 14, 15, 11, 14, 17, 18)
+)
+d
+X0 <- model.matrix(~ 1, d)
+XM <- model.matrix(~ material, d)
+XD <- model.matrix(~ boy, d)
+XMD <- model.matrix(~ material + boy, d)
+P0 <- projection_matrix(X0)
+PM <- projection_matrix(XM)
+PD <- projection_matrix(XD)
+PMD <- projection_matrix(XMD)
+```
+
+The material and boy model spaces share the intercept. Balance makes their centered components orthogonal:
+
+```{r}
+are_commuting(PM, PD)
+zapsmall(PM %*% PD - P0)
+```
+
+Define the projections onto the mean, pure material effect, pure boy effect and residual spaces:
+
+```{r}
+H0 <- P0
+HM <- PM - P0
+HD <- PD - P0
+HE <- diag(nrow(d)) - PMD
+H <- list(mean = H0, material = HM, boy = HD, residual = HE)
+vapply(H, is_projection_matrix, logical(1))
+zapsmall(HM %*% HD)
+zapsmall(H0 + HM + HD + HE - diag(nrow(d)))
+```
+
+The four projections are mutually orthogonal and sum to the identity, yielding an orthogonal decomposition of $\mathbb R^8$. We can verify all pairwise products:
+
+```{r}
+outer_check <- sapply(H, function(A) {
+    sapply(H, function(B) sqrt(sum((A %*% B)^2)))
+})
+zapsmall(outer_check)
+```
+
+The off-diagonal entries are zero; the diagonal entries are the square roots of the ranks.
+
+### Computing sums of squares
+
+```{r}
+quad <- function(y, H) drop(crossprod(y, H %*% y))
+y <- d$wear
+ss <- vapply(H, function(P) quad(y, P), numeric(1))
+df <- vapply(H, function(P) round(sum(diag(P))), numeric(1))
+data.frame(df = df, SS = ss, MS = ss / df)
+c(uncorrected = sum(y^2), decomposition = sum(ss))
+c(corrected = sum((y - mean(y))^2), decomposition = sum(ss[-1]))
+```
+
+The material ESS after adjusting for boy is $y^T(P_{MD}-P_D)y$. In this balanced experiment this equals the material sum of squares from the model with material alone (after removing the mean).
+
+```{r}
+c(material_unadjusted = quad(y, PM - P0),
+  material_adjusted = quad(y, PMD - PD),
+  boy_unadjusted = quad(y, PD - P0),
+  boy_adjusted = quad(y, PMD - PM))
+```
+
+Compare with ordinary R model fits:
+
+```{r}
+fitD <- lm(wear ~ boy, data = d)
+fitMD <- lm(wear ~ boy + material, data = d)
+anova(fitD, fitMD)
+anova(fitMD)
+anova(lm(wear ~ material + boy, data = d))
+```
+
+The F statistic for material is
+
+```{r}
+Fmat <- (ss["material"] / df["material"]) /
+    (ss["residual"] / df["residual"])
+c(F = unname(Fmat), p = unname(pf(Fmat, df["material"],
+    df["residual"], lower.tail = FALSE)))
+```
+
+Under independent normal errors of common variance, the orthogonal projection quadratic forms are independent. In particular, under the null hypothesis of no material effect, the material and residual sums of squares divided by the error variance are independent chi-squared variables with the corresponding ranks as degrees of freedom.
+
+### What changes when balance is lost?
+
+Remove one observation and repeat the calculations:
+
+```{r}
+du <- d[-1, ]
+P0u <- projection_matrix(model.matrix(~ 1, du))
+PMu <- projection_matrix(model.matrix(~ material, du))
+PDu <- projection_matrix(model.matrix(~ boy, du))
+PMDu <- projection_matrix(model.matrix(~ material + boy, du))
+are_commuting(PMu, PDu)
+zapsmall((PMu - P0u) %*% (PDu - P0u))
+yu <- du$wear
+c(material_unadjusted = quad(yu, PMu - P0u),
+  material_adjusted = quad(yu, PMDu - PDu))
+anova(lm(wear ~ material + boy, data = du))
+anova(lm(wear ~ boy + material, data = du))
+```
+
+The centered material and boy spaces are no longer orthogonal. Their individual sums of squares cannot simply be added to obtain the additive model sum of squares. Sequential sums of squares depend on the order in which the terms are entered. Nevertheless, differences of projections for *nested* models remain orthogonal projections and yield valid extra sums of squares.
+
+## Expected sums of squares via quadratic forms
+
+In classical ANOVA, expected sums of squares and expected mean squares are often derived by expanding expressions involving several indices. Projection matrices provide a common approach to these calculations.
+
+### From sums of squares to quadratic forms
+
+Consider random variables $Y_1,\ldots,Y_n$. We may wish to find the expectation of
+
+$$
+SS=\sum_{i=1}^n(Y_i-\bar Y)^2.
+$$
+
+Rather than expanding the sum, collect the observations in a vector $Y$. Let $P_0$ be the orthogonal projection onto the space of constant vectors, and let $P=I-P_0$. Then
+
+$$
+P_0Y=\bar Y\mathbf 1,\qquad
+SS=\|PY\|^2=Y^TPY.
+$$
+
+The last equality follows from $P^TP=P$. Thus the problem is reduced to finding the expectation of a quadratic form.
+
+```{r}
+n <- 5
+P <- diag(n) - projection_matrix(matrix(1, n, 1))
+y <- c(2, 4, 3, 5, 6)
+c(direct = sum((y - mean(y))^2), quadratic = quad(y, P))
+```
+
+### Expectation of a quadratic form
+
+Let $Y$ be a random vector with $E(Y)=\mu$ and $\operatorname{Var}(Y)=V$. For any fixed square matrix $A$ of the appropriate dimension,
+
+$$
+E(Y^TAY)=\operatorname{tr}(AV)+\mu^TA\mu.
+$$
+
+To see this, use $Y^TAY=\operatorname{tr}(AYY^T)$ and $E(YY^T)=V+\mu\mu^T$. Hence
+
+$$
+\begin{aligned}
+E(Y^TAY)
+&=\operatorname{tr}\{A E(YY^T)\}\\
+&=\operatorname{tr}(AV)+\operatorname{tr}(A\mu\mu^T)\\
+&=\operatorname{tr}(AV)+\mu^TA\mu.
+\end{aligned}
+$$
+
+Normality is not required; finite second moments suffice. If $A=P$ is an orthogonal projection, then $\mu^TP\mu=\|P\mu\|^2$. If, in addition, $V=\sigma^2I$, then
+
+$$
+E(Y^TPY)=\sigma^2\operatorname{rank}(P)+\|P\mu\|^2.
+$$
+
+In particular, for the centered sum of squares above, if all observations have a common mean and covariance matrix $\sigma^2 I$, we obtain $E(SS)=(n-1)\sigma^2$.
+
+A small R helper implements the general formula:
+
+```{r}
+tr <- function(M) sum(diag(M))
+expected_ss <- function(P, mu, V) {
+    tr(P %*% V) + quad(mu, P)
+}
+expected_ss(P, mu = rep(3, n), V = 2 * diag(n))
+```
+
+### Variance components in a mixed model
+
+Consider the linear mixed model
+
+$$
+Y=X\beta+Zu+\varepsilon,
+$$
+
+where $u$ and $\varepsilon$ are uncorrelated, have mean zero, and have covariance matrices $\sigma_u^2I$ and $\sigma^2I$, respectively. Then
+
+$$
+\mu=X\beta,\qquad V=\sigma_u^2ZZ^T+\sigma^2I.
+$$
+
+For an orthogonal projection $P$ of positive rank, the expected sum of squares and expected mean square are
+
+$$
+\begin{aligned}
+E(SS_P)&=\|PX\beta\|^2+\sigma_u^2\operatorname{tr}(PZZ^T)
+          +\sigma^2\operatorname{tr}(P),\\
+E(MS_P)&=\frac{E(SS_P)}{\operatorname{rank}(P)}.
+\end{aligned}
+$$
+
+More generally, if $V=\sum_j\sigma_j^2V_j$ for known matrices $V_j$, the coefficient of each variance component in $E(SS_P)$ is simply $\operatorname{tr}(PV_j)$.
+
+```{r}
+expected_ss_coef <- function(P, V) {
+    vapply(V, function(Vj) tr(P %*% Vj), numeric(1))
+}
+```
+
+### Example: random boy effects in the paired experiment
+
+Return to the paired experiment above, but now regard the boy effects as random and the material effect as fixed. We reuse the projections `HM`, `HD` and `HE`.
+
+```{r}
+X <- model.matrix(~ material, d)
+Z <- model.matrix(~ boy - 1, d)
+V <- list(sigma2 = diag(nrow(d)), sigma2_u = tcrossprod(Z))
+H <- list(material = HM, boy = HD, residual = HE)
+coef_ss <- t(vapply(H, expected_ss_coef, setNames(numeric(length(V)), names(V)), V = V))
+colnames(coef_ss) <- names(V)
+df <- vapply(H, function(P) round(tr(P)), numeric(1))
+zapsmall(cbind(df = df, coef_ss))
+```
+
+It remains to determine the contribution from the fixed effects. Let $\delta=\mu_B-\mu_A$. Under treatment coding, $X\beta=\beta_0\mathbf 1+\delta x$, where $x$ is the indicator for material B. All three projections annihilate the intercept, so
+
+$$
+\|PX\beta\|^2=\delta^2 x^TPx.
+$$
+
+```{r}
+x <- X[, 2]
+coef_delta <- vapply(H, function(P) quad(x, P), numeric(1))
+coef_ss <- cbind(coef_ss, delta2 = coef_delta)
+zapsmall(coef_ss)
+zapsmall(coef_ss / df)
+```
+
+The two tables give the coefficients in the expected sums of squares and expected mean squares, respectively. Written explicitly:
+
+| Source | df | Expected SS | Expected MS |
+|:--|--:|:--|:--|
+| Material | 1 | $\sigma^2+2\delta^2$ | $\sigma^2+2\delta^2$ |
+| Boy | 3 | $3\sigma^2+6\sigma_u^2$ | $\sigma^2+2\sigma_u^2$ |
+| Residual | 3 | $3\sigma^2$ | $\sigma^2$ |
+
+Notice that the boy variance component contributes neither to the material mean square nor to the residual mean square. This reflects the orthogonality of their projection spaces to the boy space. Under the null hypothesis $\delta=0$, the material and residual mean squares have the same expectation. Under the usual Gaussian mixed-model assumptions, their ratio has an $F_{1,3}$ distribution.
+
+The important point is that we did not need to expand any indexed sums to derive these expected mean squares. Once the projections, mean vector and covariance components are available, the same matrix calculations apply to other designs as well. Unlike the orthogonal ANOVA decomposition, the expectation formula itself does not require balance.
+
+## Interaction spaces
+
+For a balanced two-factor experiment, the pure interaction space is the part of the full two-factor model space orthogonal to the additive model space. Consider a $2\times3$ design with two observations per cell.
+
+```{r}
+g <- expand.grid(a = factor(1:2), b = factor(1:3), rep = 1:2)
+Xadd <- model.matrix(~ a + b, g)
+Xfull <- model.matrix(~ a * b, g)
+Padd <- projection_matrix(Xadd)
+Pfull <- projection_matrix(Xfull)
+Hint <- Pfull - Padd
+is_projection_matrix(Hint)
+Qint <- col_basis(Hint)
+ncol(Qint)
+zapsmall(crossprod(Xadd, Qint))
+```
+
+The dimension is $(2-1)(3-1)=2$. This construction also works for general nested model spaces; in an unbalanced or incomplete design the rank must be determined from the actual model matrices.
+
+The interaction sum of squares can be calculated directly:
+
+```{r}
+g$y <- c(4, 6, 5, 9, 7, 8, 5, 7, 6, 8, 8, 10)
+quad(g$y, Hint)
+anova(lm(y ~ a + b, g), lm(y ~ a * b, g))
+```
+
+## Summary
+
+Bases describe subspaces; projection matrices describe how vectors are decomposed relative to those subspaces. In linear models, differences of nested projections provide extra sums of squares. Commuting projections make shared and distinct model directions particularly transparent, while orthogonal decompositions explain why balanced ANOVA has such a simple sum-of-squares structure. The expectation of a quadratic form provides a common method for deriving expected sums of squares and expected mean squares in both fixed and mixed models.

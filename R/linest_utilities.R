@@ -39,6 +39,6 @@ is_estimable <- function(K, null.basis){
 }
 
 
-null_basis <- function(M){
-    MASS::Null(t(M))
-}
+## null_basis <- function(M){
+##     MASS::Null(t(M))
+## }

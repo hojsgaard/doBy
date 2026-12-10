@@ -1,5 +1,5 @@
 Package: doBy
-Version: 4.7.2.0055
+Version: 4.7.2.0060
 Title: Groupwise Statistics, LSmeans, Linear Estimates, Utilities 
 Authors@R: c(
     person(given = "Ulrich", family = "Halekoh",
@@ -43,6 +43,7 @@ Suggests:
     multcomp,
     microbenchmark,
     rmarkdown,
+	parallelly,
     pbkrtest (>= 0.5.2),
     survival,
     sda,
