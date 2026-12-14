@@ -49,7 +49,7 @@ linest <- function(object, L=NULL, level=0.95, ...){
 linest.lm <- function(object, L=NULL, level=0.95, ...){
     bhat   <- coef(object)
     L      <- .constructL(L, bhat)    
-    is.est <- is_estimable(L, null_basis(model.matrix(object)))
+    is.est <- is_estimable(L, basis_null(model.matrix(object)))
     VV0    <- vcov(object, complete=FALSE)
     ddf.vec <- rep(object$df.residual, nrow( L ))
     res     <- .getLb2( L, bhat, VV0, ddf.vec, is.est)
@@ -66,7 +66,7 @@ linest.glm <- function(object, L=NULL, level=0.95, ...){
 
     bhat    <- coef(object)
     L       <- .constructL(L, bhat)        
-    is.est  <- is_estimable(L, null_basis(model.matrix(object)))
+    is.est  <- is_estimable(L, basis_null(model.matrix(object)))
     VV0     <- vcov(object, complete=FALSE)
     ddf.vec <- rep(object$df.residual, nrow( L ))
     res     <- .getLb2(L, bhat, VV0, ddf.vec, is.est)
@@ -88,7 +88,7 @@ linest.geeglm <- function(object, L=NULL, level=0.95, ...){
 
     bhat <- coef(object)
     L    <- .constructL(L, bhat)    
-    is.est  <- is_estimable(L, null_basis(model.matrix(object)))
+    is.est  <- is_estimable(L, basis_null(model.matrix(object)))
     VV0     <- summary(object)$cov.scaled
     ddf.vec <- rep(1, nrow(L))
     res     <- .getLb2( L, bhat, VV0, ddf.vec, is.est)
@@ -104,7 +104,7 @@ linest.lmerMod <- function(object, L=NULL, level=0.95, adjust.df=TRUE, ...){
 
     bhat <- lme4::fixef(object)
     L  <- .constructL(L, bhat)    
-    is.est <- is_estimable(L, null_basis(model.matrix(object)))
+    is.est <- is_estimable(L, basis_null(model.matrix(object)))
 
     if (adjust.df){
         if (requireNamespace("pbkrtest", quietly=TRUE)){

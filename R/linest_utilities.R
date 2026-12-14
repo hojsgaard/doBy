@@ -16,7 +16,7 @@
 #' 
 #' @param K A matrix.
 #' @param null.basis A basis for a null space (can be found with
-#'     \code{null_basis()}). 
+#'     \code{basis_null()}). 
 #' @return A logical vector. 
 #' @author Søren Højsgaard, \email{sorenh@@math.aau.dk}
 #'
@@ -38,7 +38,3 @@ is_estimable <- function(K, null.basis){
     }
 }
 
-
-## null_basis <- function(M){
-##     MASS::Null(t(M))
-## }

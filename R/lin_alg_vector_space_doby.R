@@ -39,24 +39,24 @@
 #' \strong{Fundamental subspaces}
 #'
 #' \describe{
-#'   \item{\code{col_basis(M)}}{
+#'   \item{\code{basis_col(M)}}{
 #'     A basis for the column space of M.}
 #'
-#'   \item{\code{row_basis(M)}}{
+#'   \item{\code{basis_row(M)}}{
 #'     A basis for the row space of M, represented by the columns
 #'     of the returned matrix.}
 #'
-#'   \item{\code{null_basis(M)}}{
+#'   \item{\code{basis_null(M)}}{
 #'     A basis for the null space of M, i.e. the vectors x
 #'     satisfying Mx = 0.}
 #'
-#'   \item{\code{left_null_basis(M)}}{
+#'   \item{\code{basis_left_null(M)}}{
 #'     A basis for the left null space of M, i.e. the vectors x
 #'     satisfying t(M)x = 0.}
 #'
-#'   \item{\code{orthcomp_basis(M)}}{
+#'   \item{\code{basis_orthcomp(M)}}{
 #'     A basis for the orthogonal complement of the column
-#'     space of M. Equivalent to \code{left_null_basis(M)}.}
+#'     space of M. Equivalent to \code{basis_left_null(M)}.}
 #' }
 #'
 #' \strong{Operations on subspaces}
@@ -65,16 +65,16 @@
 #' respectively.
 #'
 #' \describe{
-#'   \item{\code{sum_basis(M, N)}}{
+#'   \item{\code{basis_sum(M, N)}}{
 #'     A basis for the sum of U and V, i.e. the subspace
 #'     consisting of all vectors u + v with u in U and v in V.
 #'     More than two matrices may be supplied.}
 #'
-#'   \item{\code{intersection_basis(M, N)}}{
+#'   \item{\code{basis_intersection(M, N)}}{
 #'     A basis for the intersection of U and V, i.e. the
 #'     vectors belonging to both subspaces.}
 #'
-#'   \item{\code{orthdiff_basis(M, N)}}{
+#'   \item{\code{basis_orthdiff(M, N)}}{
 #'     A basis for the orthogonal difference between U and V,
 #'     i.e. the vectors in U that are orthogonal to V.
 #'     If V is a subspace of U, this gives the orthogonal
@@ -88,12 +88,12 @@
 #' computations but is not necessarily easy to interpret.
 #'
 #' \describe{
-#'   \item{\code{rescale_basis(M)}}{
+#'   \item{\code{basis_rescale(M)}}{
 #'     Rescale each nonzero column such that its first nonzero
 #'     entry is one. Orthogonality, if present, is preserved
 #'     up to numerical accuracy.}
 #'
-#'   \item{\code{simplify_basis(M)}}{
+#'   \item{\code{basis_simplify(M)}}{
 #'     Obtain a simpler basis for the same column space using
 #'     reduced row echelon form. Orthogonality is generally
 #'     not preserved.}
@@ -138,30 +138,30 @@
 #'            c(0, 0, 1, 1),
 #'            c(1, 1, 1, 1))
 #'
-#' col_basis(M)
-#' row_basis(M)
+#' basis_col(M)
+#' basis_row(M)
 #'
-#' col_basis(M, basis = "rescale")
-#' col_basis(M, basis = "simplify")
+#' basis_col(M, basis = "rescale")
+#' basis_col(M, basis = "simplify")
 #'
 #' ## The null space
-#' N <- null_basis(M, basis = "simplify")
+#' N <- basis_null(M, basis = "simplify")
 #' N
 #' M %*% N
 #'
 #' ## The left null space
-#' L <- left_null_basis(M, basis = "simplify")
+#' L <- basis_left_null(M, basis = "simplify")
 #' L
 #' crossprod(M, L)
 #'
 #' ## Orthogonal complement of the column space
-#' orthcomp_basis(M, basis = "simplify")
+#' basis_orthcomp(M, basis = "simplify")
 #'
 #' ## Dimensions of the four fundamental subspaces
-#' c(column = ncol(col_basis(M)),
-#'   row    = ncol(row_basis(M)),
-#'   null   = ncol(null_basis(M)),
-#'   left   = ncol(left_null_basis(M)))
+#' c(column = ncol(basis_col(M)),
+#'   row    = ncol(basis_row(M)),
+#'   null   = ncol(basis_null(M)),
+#'   left   = ncol(basis_left_null(M)))
 
 #'
 #'
@@ -176,28 +176,28 @@
 #' M0 <- matrix(1, 4, 1)
 #'
 #' ## Sum of subspaces
-#' sum_basis(MA, MB)
-#' sum_basis(MA, MB, basis = "rescale")
-#' sum_basis(MA, MB, basis = "simplify")
+#' basis_sum(MA, MB)
+#' basis_sum(MA, MB, basis = "rescale")
+#' basis_sum(MA, MB, basis = "simplify")
 #'
 #' ## Intersection: the space of constant vectors
-#' intersection_basis(MA, MB, basis = "simplify")
+#' basis_intersection(MA, MB, basis = "simplify")
 #'
 #' ## Orthogonal differences: the pure factor effects
-#' orthdiff_basis(MA, M0, basis = "rescale")
-#' orthdiff_basis(MB, M0, basis = "rescale")
+#' basis_orthdiff(MA, M0, basis = "rescale")
+#' basis_orthdiff(MB, M0, basis = "rescale")
 #'
 #' ## Orthogonal complement of the sum
-#' MAB <- sum_basis(MA, MB)
-#' orthcomp_basis(MAB, basis = "rescale")
+#' MAB <- basis_sum(MA, MB)
+#' basis_orthcomp(MAB, basis = "rescale")
 #'
 #' ## Dimension formula:
 #' ## dim(U + V) = dim(U) + dim(V) - dim(U intersect V)
 #'
-#' ncol(sum_basis(MA, MB))
+#' ncol(basis_sum(MA, MB))
 #'
-#' ncol(col_basis(MA)) + ncol(col_basis(MB)) -
-#'     ncol(intersection_basis(MA, MB))
+#' ncol(basis_col(MA)) + ncol(basis_col(MB)) -
+#'     ncol(basis_intersection(MA, MB))
 
 
 
@@ -223,7 +223,7 @@
 #' ## Projection onto the sum
 #' PAB <- PA + PB - PA %*% PB
 #'
-#' all.equal(PAB, projection_matrix(sum_basis(MA, MB)))
+#' all.equal(PAB, projection_matrix(basis_sum(MA, MB)))
 #'
 #' ## Projection of a vector
 #' y <- c(2, 4, 6, 8)
@@ -304,7 +304,7 @@ NULL
 
 #' @rdname linear_algebra
 #' @export
-col_basis <- function(M, basis = c("orthonormal", "rescale", "simplify")) {
+basis_col <- function(M, basis = c("orthonormal", "rescale", "simplify")) {
     check_numeric_matrix(M)
     basis <- match.arg(basis)
 
@@ -317,14 +317,14 @@ col_basis <- function(M, basis = c("orthonormal", "rescale", "simplify")) {
 
 #' @rdname linear_algebra
 #' @export
-row_basis <- function(M, basis = c("orthonormal", "rescale", "simplify")) {
+basis_row <- function(M, basis = c("orthonormal", "rescale", "simplify")) {
     check_numeric_matrix(M)
-    col_basis(t(M), basis = match.arg(basis))
+    basis_col(t(M), basis = match.arg(basis))
 }
 
 #' @rdname linear_algebra
 #' @export
-orthcomp_basis <- function(M, basis = c("orthonormal", "rescale", "simplify")) {
+basis_orthcomp <- function(M, basis = c("orthonormal", "rescale", "simplify")) {
     check_numeric_matrix(M)
     basis <- match.arg(basis)
 
@@ -337,15 +337,15 @@ orthcomp_basis <- function(M, basis = c("orthonormal", "rescale", "simplify")) {
 
 #' @rdname linear_algebra
 #' @export
-null_basis <- function(M, basis = c("orthonormal", "rescale", "simplify")) {
+basis_null <- function(M, basis = c("orthonormal", "rescale", "simplify")) {
     check_numeric_matrix(M)
-    orthcomp_basis(t(M), basis = match.arg(basis))
+    basis_orthcomp(t(M), basis = match.arg(basis))
 }
 
 #' @rdname linear_algebra
 #' @export
-left_null_basis <- function(M, basis = c("orthonormal", "rescale", "simplify")) {
-    orthcomp_basis(M, basis = match.arg(basis))
+basis_left_null <- function(M, basis = c("orthonormal", "rescale", "simplify")) {
+    basis_orthcomp(M, basis = match.arg(basis))
 }
 
 
@@ -365,7 +365,7 @@ left_null_basis <- function(M, basis = c("orthonormal", "rescale", "simplify")) 
 
 #' @rdname linear_algebra
 #' @export
-intersection_basis <- function(M, N, 
+basis_intersection <- function(M, N, 
                                basis = c("orthonormal", "rescale", "simplify")) {
     check_numeric_matrix(M)
     check_numeric_matrix(N)
@@ -375,24 +375,24 @@ intersection_basis <- function(M, N,
         stop("M and N must have the same number of rows",
              call. = FALSE)
 
-    A <- cbind(orthcomp_basis(M), orthcomp_basis(N))
-    orthcomp_basis(A, basis = basis)
+    A <- cbind(basis_orthcomp(M), basis_orthcomp(N))
+    basis_orthcomp(A, basis = basis)
 }
 
 
 
 #' @rdname linear_algebra
 #' @export
-sum_basis <- function(..., basis = c("orthonormal", "rescale", "simplify")) {
+basis_sum <- function(..., basis = c("orthonormal", "rescale", "simplify")) {
     basis <- match.arg(basis)
-    col_basis(cbind(...), basis = basis)
+    basis_col(cbind(...), basis = basis)
 }
 
 
 
 #' @rdname linear_algebra
 #' @export
-orthdiff_basis <- function(M, N,
+basis_orthdiff <- function(M, N,
                            basis = c("orthonormal", "rescale", "simplify")) {
     check_numeric_matrix(M)
     check_numeric_matrix(N)
@@ -402,15 +402,15 @@ orthdiff_basis <- function(M, N,
         stop("M and N must have the same number of rows",
              call. = FALSE)
 
-    A <- cbind(orthcomp_basis(M), N)
-    orthcomp_basis(A, basis = basis)
+    A <- cbind(basis_orthcomp(M), N)
+    basis_orthcomp(A, basis = basis)
 }
 
 #' @rdname linear_algebra
 #' @export
 projection_matrix <- function(M) {
     check_numeric_matrix(M)
-    Q <- col_basis(M)
+    Q <- basis_col(M)
     tcrossprod(Q)
 }
 
@@ -418,7 +418,7 @@ projection_matrix <- function(M) {
 #' @rdname linear_algebra
 #' @export
 
-simplify_basis <- function(M, tol = 1e-10) {
+basis_simplify <- function(M, tol = 1e-10) {
     check_numeric_matrix(M)
     B <- t(rref(t(M)))
     B[abs(B) < tol] <- 0
@@ -430,7 +430,7 @@ simplify_basis <- function(M, tol = 1e-10) {
 #' @rdname linear_algebra
 #' @export
 
-rescale_basis <- function(M, tol = 1e-10) {
+basis_rescale <- function(M, tol = 1e-10) {
     M[abs(M) < tol] <- 0
     for (j in seq_len(ncol(M))) {
         v <- M[, j]
@@ -520,8 +520,8 @@ check_square_matrix <- function(M) {
 format_basis <- function(M, basis) {
     switch(basis,
            orthonormal = M,
-           rescale     = rescale_basis(M),
-           simplify    = simplify_basis(M))
+           rescale     = basis_rescale(M),
+           simplify    = basis_simplify(M))
 }
 
 
@@ -529,6 +529,11 @@ format_basis <- function(M, basis) {
 ##  r r e f . R  Reduced Row Echelon Form
 ##
 
+#' @title Reduced row echelon form
+#' @description Reduced row echelon form
+#' @param A A matrix
+#' @details Code is taken from pracma package and modified to handle a matrix with 0 columns. 
+#' @export
 rref <- function(M) {
     stopifnot(is.numeric(M))
     if (!is.matrix(M))
@@ -609,163 +614,3 @@ rref <- function(M) {
 
 
 
-
-## #' @rdname linear_algebra
-## #' @export
-## orthcomp_basis <- function(M) {
-##     check_numeric_matrix(M)
-##     tmp <- qr(M)
-##     idx <- setdiff(seq_len(nrow(M)), seq_len(tmp$rank))
-##     qr.Q(tmp, complete = TRUE)[, idx, drop = FALSE]
-## }
-
-
-## #' @rdname linear_algebra
-## #' @export
-## null_basis <- function(M) {
-##     check_numeric_matrix(M)
-##     orthcomp_basis(t(M))
-## }
-
-## #' @rdname linear_algebra
-## #' @export
-## left_null_basis <- function(M) {
-##     orthcomp_basis(M)
-## }
-
-
-## #' @rdname linear_algebra
-## #' @export
-## intersection_basis <- function(M, N){
-##     A <- cbind(M, -N)
-##     N <- A |> null_basis()
-##     S1 <- N[1:ncol(M),]
-##     W = M %*% S1
-
-##     aa <- colSums(W^2) ##|> as_character()
-##     bb <- c(aa != 0)
-##     if (any(bb)) {
-##         W[, which(bb)]
-##     } else {
-##         NULL
-##     }
-## }
-
-## #' @rdname linear_algebra
-## #' @export
-## sum_basis <- function(...) {
-##     col_basis(cbind(...))
-## }
-
-## #' @rdname linear_algebra
-## #' @export
-## orthdiff_basis <- function(M, N) {
-##     check_numeric_matrix(M)
-##     check_numeric_matrix(N)
-
-##     if (nrow(M) != nrow(N))
-##         stop("M and N must have the same number of rows",
-##              call. = FALSE)
-
-##     orthcomp_basis(cbind(orthcomp_basis(M), N))
-## }
-
-
-
-## ' @title Finds the basis of the (right) null space.
-## ' 
-## ' @description Finds the basis of the (right) null space of a matrix, a vector
-## '     (a 1-column matrix) or a model object for which a model matrix can be
-## '     extracted. I.e. finds basis for the (right) null space x : Mx = 0.
-## '
-## ' @name linear_algebra
-## ' 
-## ' @param M,N A matrix or a vector (a 1-column matrix).
-## ' @param basis Character string specifying the representation of
-## '   the returned basis. Possible values are:
-## '   \describe{
-## '     \item{\code{"orthonormal"}}{An orthonormal basis (default).}
-## '     \item{\code{"rescale"}}{A rescaled orthogonal basis, typically
-## '       easier to interpret.}
-## '     \item{\code{"simplify"}}{A basis obtained using reduced row
-## '       echelon form. The basis is not necessarily orthogonal.}
-## '   }
-## '   All three representations span the same subspace, up to
-## '   numerical accuracy.
-## '
-## ' @return A matrix (possibly with zero columns if the null space consists only
-## '     of the zero vector).
-## ' 
-## ' @author Søren Højsgaard, \email{sorenh@@math.aau.dk}
-## ' @seealso \code{\link[MASS]{Null}}
-## ' @keywords utilities
-## ' @examples
-## '
-## '
-## ' M0 <- matrix(rep(1, 4), nrow=4)
-## ' M1 <- matrix(c(1,1,0,0, 0,0,1,1), nrow=4)
-## ' M2 <- matrix(c(1,0,1,0, 0,1,0,1), nrow=4)
-## '
-## ' null_basis(M1)
-## ' S <- cbind(M0, M1, M2)
-## ' S
-## ' null_basis(S)
-## ' B <- col_basis(cbind(M0, M1, M2))
-## ' null_basis(B)
-## ' PS <- projection_matrix(S)
-## '
-## ' P1 <- projection_matrix(M1)
-## ' P2 <- projection_matrix(M2)
-## ' are_commuting(P1, P2)
-## '
-## ' 
-## ' MA <- matrix(c(1,1,1,1, 1,1,0,0, 0,0,1,1), nrow=4)
-## ' null_basis(M)
-## ' MASS::Null(t(M))
-## ' 
-## ' M <- c(1,1,1,1)
-## ' null_basis(M)
-## ' MASS::Null(t(M))
-## ' 
-## ' m0 <- lm(breaks ~ wool + tension, data=warpbreaks)
-## ' null_basis(model.matrix(m0))
-## ' MASS::Null(t(model.matrix(m0)))
-## ' 
-## ' ## Make balanced dataset
-## ' dat.bal   <- expand.grid(list(A=factor(1:2), B=factor(1:3), C=factor(1:3)))
-## ' dat.bal$y <- rnorm(nrow(dat.bal))
-## ' 
-## ' ## Make unbalanced dataset: 'B' is nested within 'C' so B=1 is only
-## ' ## found when C=1 and B=2,3 are found in each C=2,3,4
-## ' dat.nst <- dat.bal
-## ' dat.nst$C <-factor(c(1,1,2,2,2,2,1,1,3,3,3,3,1,1,4,4,4,4))
-## ' xtabs(y ~ C+B+A , data=dat.nst)
-## ' 
-## ' mod.bal  <- lm(y ~ A + B*C, data=dat.bal)
-## ' mod.nst  <- lm(y ~ A + B*C, data=dat.nst)
-## ' 
-## ' null_basis( model.matrix(mod.bal) )
-## ' null_basis( model.matrix(mod.nst) )
-## ' 
-## ' MASS::Null( t(model.matrix(mod.bal)) )
-## ' MASS::Null( t(model.matrix(mod.nst)) )
-## ' 
-
-## #' @rdname linear_algebra
-## #' @export
-## col_basis <- function(M) {
-##     ##if(!(is.matrix(M) && is.numeric(M))) stop("M must be a numeric matrix")
-##     ## rM <- tmp$rank
-##     ##M_col <- qr.Q(tmp, complete=TRUE)[ , seq1:rM, drop=FALSE]
-
-##     tmp <- qr(M)
-##     seq <- seq_len(tmp$rank)
-##     M_col <- qr.Q(tmp, complete=TRUE)[ , seq, drop=FALSE]
-##   return(M_col)
-## }
-
-## #' @rdname linear_algebra
-## #' @export
-## row_basis <- function(M) {
-##   col_basis(t(M))
-## }
