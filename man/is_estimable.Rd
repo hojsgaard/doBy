@@ -10,7 +10,7 @@ is_estimable(K, null.basis)
 \item{K}{A matrix.}
 
 \item{null.basis}{A basis for a null space (can be found with
-\code{null_basis()}).}
+\code{basis_null()}).}
 }
 \value{
 A logical vector.

@@ -25,10 +25,10 @@ Consider a matrix with three columns, the third of which is the sum of the first
 ```{r}
 M <- cbind(c(1, 1, 1, 1), c(0, 0, 1, 1), c(1, 1, 2, 2))
 M
-Q <- col_basis(M)
+Q <- basis_col(M)
 Q
 crossprod(Q)
-R <- row_basis(M)
+R <- basis_row(M)
 R
 crossprod(R)
 ```
@@ -50,7 +50,7 @@ $$
 $$
 
 ```{r}
-Qperp <- orthcomp_basis(M)
+Qperp <- basis_orthcomp(M)
 Qperp
 zapsmall(crossprod(Q, Qperp))
 crossprod(cbind(Q, Qperp))
@@ -66,8 +66,8 @@ $$
 Thus $\mathcal N(M)=\mathcal C(M^T)^\perp$ and $\mathcal N(M^T)=\mathcal C(M)^\perp$.
 
 ```{r}
-Z <- null_basis(M)
-L <- left_null_basis(M)
+Z <- basis_null(M)
+L <- basis_left_null(M)
 Z
 L
 zapsmall(M %*% Z)
@@ -98,7 +98,7 @@ B <- cbind(u, b)
 Their sum consists of vectors $Ax+By$, so a basis follows immediately from the combined matrix:
 
 ```{r}
-S <- col_basis(cbind(A, B))
+S <- basis_col(cbind(A, B))
 S
 ncol(S)
 ```
@@ -113,7 +113,7 @@ $$
 The intersection in this example is the one-dimensional space of constant vectors. Using the latter identity gives a numerical construction:
 
 ```{r}
-J <- orthcomp_basis(cbind(orthcomp_basis(A), orthcomp_basis(B)))
+J <- basis_orthcomp(cbind(basis_orthcomp(A), basis_orthcomp(B)))
 J
 ncol(J)
 ```
@@ -131,8 +131,8 @@ $$
 $$
 
 ```{r}
-c(sum = ncol(S), identity = ncol(col_basis(A)) +
-    ncol(col_basis(B)) - ncol(J))
+c(sum = ncol(S), identity = ncol(basis_col(A)) +
+    ncol(basis_col(B)) - ncol(J))
 ```
 
 ## Orthogonal projections
@@ -490,7 +490,7 @@ Padd <- projection_matrix(Xadd)
 Pfull <- projection_matrix(Xfull)
 Hint <- Pfull - Padd
 is_projection_matrix(Hint)
-Qint <- col_basis(Hint)
+Qint <- basis_col(Hint)
 ncol(Qint)
 zapsmall(crossprod(Xadd, Qint))
 ```

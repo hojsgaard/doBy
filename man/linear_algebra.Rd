@@ -2,43 +2,43 @@
 % Please edit documentation in R/lin_alg_vector_space_doby.R
 \name{linear_algebra}
 \alias{linear_algebra}
-\alias{col_basis}
-\alias{row_basis}
-\alias{orthcomp_basis}
-\alias{null_basis}
-\alias{left_null_basis}
-\alias{intersection_basis}
-\alias{sum_basis}
-\alias{orthdiff_basis}
+\alias{basis_col}
+\alias{basis_row}
+\alias{basis_orthcomp}
+\alias{basis_null}
+\alias{basis_left_null}
+\alias{basis_intersection}
+\alias{basis_sum}
+\alias{basis_orthdiff}
 \alias{projection_matrix}
-\alias{simplify_basis}
-\alias{rescale_basis}
+\alias{basis_simplify}
+\alias{basis_rescale}
 \alias{is_projection_matrix}
 \alias{are_commuting}
 \alias{MASS_Null}
 \title{Linear algebra operations on matrices and subspaces}
 \usage{
-col_basis(M, basis = c("orthonormal", "rescale", "simplify"))
+basis_col(M, basis = c("orthonormal", "rescale", "simplify"))
 
-row_basis(M, basis = c("orthonormal", "rescale", "simplify"))
+basis_row(M, basis = c("orthonormal", "rescale", "simplify"))
 
-orthcomp_basis(M, basis = c("orthonormal", "rescale", "simplify"))
+basis_orthcomp(M, basis = c("orthonormal", "rescale", "simplify"))
 
-null_basis(M, basis = c("orthonormal", "rescale", "simplify"))
+basis_null(M, basis = c("orthonormal", "rescale", "simplify"))
 
-left_null_basis(M, basis = c("orthonormal", "rescale", "simplify"))
+basis_left_null(M, basis = c("orthonormal", "rescale", "simplify"))
 
-intersection_basis(M, N, basis = c("orthonormal", "rescale", "simplify"))
+basis_intersection(M, N, basis = c("orthonormal", "rescale", "simplify"))
 
-sum_basis(..., basis = c("orthonormal", "rescale", "simplify"))
+basis_sum(..., basis = c("orthonormal", "rescale", "simplify"))
 
-orthdiff_basis(M, N, basis = c("orthonormal", "rescale", "simplify"))
+basis_orthdiff(M, N, basis = c("orthonormal", "rescale", "simplify"))
 
 projection_matrix(M)
 
-simplify_basis(M, tol = 1e-10)
+basis_simplify(M, tol = 1e-10)
 
-rescale_basis(M, tol = 1e-10)
+basis_rescale(M, tol = 1e-10)
 
 is_projection_matrix(M, orthogonal = TRUE, tol = sqrt(.Machine$double.eps))
 
@@ -100,24 +100,24 @@ for the corresponding subspace.
 \strong{Fundamental subspaces}
 
 \describe{
-\item{\code{col_basis(M)}}{
+\item{\code{basis_col(M)}}{
 A basis for the column space of M.}
 
-\item{\code{row_basis(M)}}{
+\item{\code{basis_row(M)}}{
 A basis for the row space of M, represented by the columns
 of the returned matrix.}
 
-\item{\code{null_basis(M)}}{
+\item{\code{basis_null(M)}}{
 A basis for the null space of M, i.e. the vectors x
 satisfying Mx = 0.}
 
-\item{\code{left_null_basis(M)}}{
+\item{\code{basis_left_null(M)}}{
 A basis for the left null space of M, i.e. the vectors x
 satisfying t(M)x = 0.}
 
-\item{\code{orthcomp_basis(M)}}{
+\item{\code{basis_orthcomp(M)}}{
 A basis for the orthogonal complement of the column
-space of M. Equivalent to \code{left_null_basis(M)}.}
+space of M. Equivalent to \code{basis_left_null(M)}.}
 }
 
 \strong{Operations on subspaces}
@@ -126,16 +126,16 @@ Let U and V denote the column spaces of M and N,
 respectively.
 
 \describe{
-\item{\code{sum_basis(M, N)}}{
+\item{\code{basis_sum(M, N)}}{
 A basis for the sum of U and V, i.e. the subspace
 consisting of all vectors u + v with u in U and v in V.
 More than two matrices may be supplied.}
 
-\item{\code{intersection_basis(M, N)}}{
+\item{\code{basis_intersection(M, N)}}{
 A basis for the intersection of U and V, i.e. the
 vectors belonging to both subspaces.}
 
-\item{\code{orthdiff_basis(M, N)}}{
+\item{\code{basis_orthdiff(M, N)}}{
 A basis for the orthogonal difference between U and V,
 i.e. the vectors in U that are orthogonal to V.
 If V is a subspace of U, this gives the orthogonal
@@ -149,12 +149,12 @@ different bases. An orthonormal basis is convenient for
 computations but is not necessarily easy to interpret.
 
 \describe{
-\item{\code{rescale_basis(M)}}{
+\item{\code{basis_rescale(M)}}{
 Rescale each nonzero column such that its first nonzero
 entry is one. Orthogonality, if present, is preserved
 up to numerical accuracy.}
 
-\item{\code{simplify_basis(M)}}{
+\item{\code{basis_simplify(M)}}{
 Obtain a simpler basis for the same column space using
 reduced row echelon form. Orthogonality is generally
 not preserved.}
@@ -184,30 +184,30 @@ M <- cbind(c(1, 1, 0, 0),
            c(0, 0, 1, 1),
            c(1, 1, 1, 1))
 
-col_basis(M)
-row_basis(M)
+basis_col(M)
+basis_row(M)
 
-col_basis(M, basis = "rescale")
-col_basis(M, basis = "simplify")
+basis_col(M, basis = "rescale")
+basis_col(M, basis = "simplify")
 
 ## The null space
-N <- null_basis(M, basis = "simplify")
+N <- basis_null(M, basis = "simplify")
 N
 M \%*\% N
 
 ## The left null space
-L <- left_null_basis(M, basis = "simplify")
+L <- basis_left_null(M, basis = "simplify")
 L
 crossprod(M, L)
 
 ## Orthogonal complement of the column space
-orthcomp_basis(M, basis = "simplify")
+basis_orthcomp(M, basis = "simplify")
 
 ## Dimensions of the four fundamental subspaces
-c(column = ncol(col_basis(M)),
-  row    = ncol(row_basis(M)),
-  null   = ncol(null_basis(M)),
-  left   = ncol(left_null_basis(M)))
+c(column = ncol(basis_col(M)),
+  row    = ncol(basis_row(M)),
+  null   = ncol(basis_null(M)),
+  left   = ncol(basis_left_null(M)))
 
 
 
@@ -219,28 +219,28 @@ MB <- cbind(c(1, 0, 1, 0), c(0, 1, 0, 1))
 M0 <- matrix(1, 4, 1)
 
 ## Sum of subspaces
-sum_basis(MA, MB)
-sum_basis(MA, MB, basis = "rescale")
-sum_basis(MA, MB, basis = "simplify")
+basis_sum(MA, MB)
+basis_sum(MA, MB, basis = "rescale")
+basis_sum(MA, MB, basis = "simplify")
 
 ## Intersection: the space of constant vectors
-intersection_basis(MA, MB, basis = "simplify")
+basis_intersection(MA, MB, basis = "simplify")
 
 ## Orthogonal differences: the pure factor effects
-orthdiff_basis(MA, M0, basis = "rescale")
-orthdiff_basis(MB, M0, basis = "rescale")
+basis_orthdiff(MA, M0, basis = "rescale")
+basis_orthdiff(MB, M0, basis = "rescale")
 
 ## Orthogonal complement of the sum
-MAB <- sum_basis(MA, MB)
-orthcomp_basis(MAB, basis = "rescale")
+MAB <- basis_sum(MA, MB)
+basis_orthcomp(MAB, basis = "rescale")
 
 ## Dimension formula:
 ## dim(U + V) = dim(U) + dim(V) - dim(U intersect V)
 
-ncol(sum_basis(MA, MB))
+ncol(basis_sum(MA, MB))
 
-ncol(col_basis(MA)) + ncol(col_basis(MB)) -
-    ncol(intersection_basis(MA, MB))
+ncol(basis_col(MA)) + ncol(basis_col(MB)) -
+    ncol(basis_intersection(MA, MB))
 ## Projection matrices
 ## -------------------
 
@@ -263,7 +263,7 @@ is_projection_matrix(PA \%*\% PB)
 ## Projection onto the sum
 PAB <- PA + PB - PA \%*\% PB
 
-all.equal(PAB, projection_matrix(sum_basis(MA, MB)))
+all.equal(PAB, projection_matrix(basis_sum(MA, MB)))
 
 ## Projection of a vector
 y <- c(2, 4, 6, 8)
